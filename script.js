@@ -1,7 +1,9 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const year=$('#year');if(year)year.textContent=new Date().getFullYear();
 const savedTheme=localStorage.getItem('ali-portfolio-theme');if(savedTheme==='dark')document.body.classList.add('dark');
-$('#themeToggle')?.addEventListener('click',()=>{document.body.classList.toggle('dark');localStorage.setItem('ali-portfolio-theme',document.body.classList.contains('dark')?'dark':'light')});
+function syncBrandMark(){const dark=document.body.classList.contains('dark');$('.brand-lockup img').forEach(img=>{img.src=dark?'assets/ali-monogram-dark.svg':'assets/ali-monogram.svg'})}
+syncBrandMark();
+$('#themeToggle')?.addEventListener('click',()=>{document.body.classList.toggle('dark');localStorage.setItem('ali-portfolio-theme',document.body.classList.contains('dark')?'dark':'light');syncBrandMark()});
 $('#menuToggle')?.addEventListener('click',()=>{const open=$('#navLinks')?.classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(open));$('#menuToggle').textContent=open?'×':'☰'});
 $$('#navLinks a').forEach(a=>a.addEventListener('click',()=>{$('#navLinks')?.classList.remove('open');$('#menuToggle')?.setAttribute('aria-expanded','false')}));
 $$('.filter').forEach(btn=>btn.addEventListener('click',()=>{$$('.filter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;$$('.work-card').forEach(card=>{const tags=(card.dataset.tags||'').split(' ');card.classList.toggle('is-hidden',f!=='all'&&!tags.includes(f))})}));
