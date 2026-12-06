@@ -22,6 +22,30 @@ const concierge=$('#concierge');const toggleChat=open=>{if(!concierge)return;con
 $('#conciergeLaunch')?.addEventListener('click',()=>toggleChat(!concierge.classList.contains('open')));$('#conciergeClose')?.addEventListener('click',()=>toggleChat(false));
 let chatHistory=[];
 function addMessage(text,kind){const el=document.createElement('div');el.className='chat-message '+kind;el.textContent=text;$('#chatLog')?.appendChild(el);if($('#chatLog'))$('#chatLog').scrollTop=$('#chatLog').scrollHeight;return el}
-async function sendQuestion(q){const clean=q.trim();if(!clean)return;addMessage(clean,'user');if($('#chatInput'))$('#chatInput').value='';const pending=addMessage('Thinking…','bot pending');const audienceLabel={recruiter:'recruiter',peer:'product peer',client:'prospective client',mentor:'mentoring seeker'}[selectedAudience]||'visitor';try{const response=await fetch('https://ali-portfolio-concierge.alidonatello.workers.dev/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:clean,audience:audienceLabel,history:chatHistory})});const data=await response.json();pending.remove();if(!response.ok||!data.answer)throw new Error(data.error||'The AI service is unavailable.');addMessage(data.answer,'bot');chatHistory=[...chatHistory,{role:'user',content:clean},{role:'assistant',content:data.answer}].slice(-8)}catch(error){pending.remove();addMessage('I’m having trouble reaching the live AI service right now. Please try again, or contact Ali at ali.elhusseiny.93@gmail.com.','bot error')}}
+async function sendQuestion(q){
+ const clean=q.trim();if(!clean)return;
+ addMessage(clean,'user');if($('#chatInput'))$('#chatInput').value='';
+ const pending=addMessage('Thinking…','bot pending');
+ const submit=$('#chatForm button');if(submit)submit.disabled=true;
+ const audienceLabel={recruiter:'recruiter',peer:'product peer',client:'prospective client',mentor:'mentoring seeker'}[selectedAudience]||'visitor';
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),30000);
+ try{
+  const response=await fetch('https://ali-portfolio-concierge.alidonatello.workers.dev/chat',{
+   method:'POST',mode:'cors',cache:'no-store',signal:controller.signal,
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:clean,audience:audienceLabel,history:chatHistory})
+  });
+  const raw=await response.text();let data={};
+  try{data=raw?JSON.parse(raw):{}}catch{throw new Error('The assistant returned an unreadable response.');}
+  if(!response.ok)throw new Error(data.error||'The AI service returned an error ('+response.status+').');
+  if(typeof data.answer!=='string'||!data.answer.trim())throw new Error('The assistant returned an empty response.');
+  pending.remove();addMessage(data.answer.trim(),'bot');
+  chatHistory=[...chatHistory,{role:'user',content:clean},{role:'assistant',content:data.answer.trim()}].slice(-8);
+ }catch(error){
+  pending.remove();
+  const message=error.name==='AbortError'?'The response is taking longer than expected. Please try again.':'I can’t reach the portfolio assistant right now. Please try again, or contact Ali at ali.elhusseiny.93@gmail.com.';
+  addMessage(message,'bot error');
+ }finally{clearTimeout(timeout);if(submit)submit.disabled=false;}
+}
 function bindPrompts(){$$('[data-prompt]').forEach(b=>{if(b.dataset.bound)return;b.dataset.bound='1';b.addEventListener('click',()=>sendQuestion(b.dataset.prompt))})}
 $('#chatForm')?.addEventListener('submit',e=>{e.preventDefault();sendQuestion($('#chatInput').value)});bindPrompts();
