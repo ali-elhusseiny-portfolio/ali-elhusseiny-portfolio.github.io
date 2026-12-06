@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const year=$('#year');if(year)year.textContent=new Date().getFullYear();
 const savedTheme=localStorage.getItem('ali-portfolio-theme');if(savedTheme==='dark')document.body.classList.add('dark');
-function syncBrandMark(){const dark=document.body.classList.contains('dark');$('.brand-lockup img').forEach(img=>{img.src=dark?'assets/ali-monogram-dark.svg':'assets/ali-monogram.svg'})}
+function syncBrandMark(){const dark=document.body.classList.contains('dark');const img=$('.brand-lockup img');if(img)img.src=dark?'assets/ali-monogram-dark.svg':'assets/ali-monogram.svg'}
 syncBrandMark();
 $('#themeToggle')?.addEventListener('click',()=>{document.body.classList.toggle('dark');localStorage.setItem('ali-portfolio-theme',document.body.classList.contains('dark')?'dark':'light');syncBrandMark()});
 $('#menuToggle')?.addEventListener('click',()=>{const open=$('#navLinks')?.classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(open));$('#menuToggle').textContent=open?'×':'☰'});
